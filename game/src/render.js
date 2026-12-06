@@ -301,7 +301,11 @@ function drawOrbit(ctx, game) {
   ctx.fillText('ORBIT', CX, CY + 9);
 }
 
-// ---- top strip: the celebration banner (never over the tiles) -------------
+// Words per minute: the true rate, floored at 15 seconds so the first
+// seconds of a round do not read absurdly high.
+function wordsPerMinute(game) {
+  return game.words.length / Math.max(0.25, game.elapsed / 60);
+}
 
 function drawBanner(ctx, game) {
   const x = 20, y = 10, w = 600, h = 48;
@@ -468,8 +472,8 @@ function drawHud(ctx, game) {
   // Words per minute + level progress.
   ctx.fillStyle = 'rgba(255,255,255,0.6)';
   ctx.font = '700 14px system-ui, sans-serif';
-  const wpm = game.words.length === 0 ? '0.0' : (game.words.length / Math.max(1, game.elapsed / 60)).toFixed(1);
-  ctx.fillText(`${wpm} WORDS / MIN`, x, y);
+  const wpm = wordsPerMinute(game);
+  ctx.fillText(`${wpm.toFixed(1)} WORDS / MIN`, x, y);
   ctx.textAlign = 'right';
   ctx.fillText(`LEVEL ${game.level}  ·  ${game.score % 400}/400 to level ${game.level + 1}`, x + 560, y);
   ctx.textAlign = 'left';
@@ -669,7 +673,7 @@ function drawEnd(ctx, game) {
   ctx.fillStyle = '#ffffff';
   ctx.font = '400 15px system-ui, sans-serif';
   ctx.fillText(`Words found: ${game.words.length}   Best word: ${game.bestWord || '—'} (+${game.best})`, bx + bw / 2, by + 244);
-  const wpm = game.words.length === 0 ? 0 : game.words.length / Math.max(1, game.elapsed / 60);
+  const wpm = wordsPerMinute(game);
   ctx.fillText(`Best chain: ×${game.maxChain}   ${wpm.toFixed(1)} words/min   Targets done: ${game.targetsDone}   Level ${game.level}`, bx + bw / 2, by + 268);
   ctx.fillText(`Wilds used: ${game.wildsUsed}   Best streak: ×${game.bestStreak}`, bx + bw / 2, by + 292);
   // Best words: ONE vertical ranked column, top to bottom.
